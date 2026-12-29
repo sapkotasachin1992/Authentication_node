@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs";
 import { comparePassword, hashPassword } from "../../lib/hash";
 import jwt from "jsonwebtoken"
 import { sendEmail } from "../../lib/email";
+import { createAccessToken, createRefreshToken } from "../../lib/token";
 
 function getAppUrl(){
     return process.env.APP_URL || `http://localhost:${process.env.PORT}`
@@ -144,10 +145,47 @@ export async function loginHandler(req:Request,res:Response){
         }
 
         const ok=await comparePassword(password,user.passwordHash)
+        if(!ok){
+               return res.status(400).json({
+                message:"Incorrect email or password"
+            })
+        }
+
+        if(!user.isEmailVarified){
+           return res.status(403).json({
+                message:"Verify Email to login"
+            })
+        }
+        const accessToken=createAccessToken(user.id,user.role,user.tokenVersion)
+        const refreshToken=createRefreshToken(user.id,user.tokenVersion)
+
+        const isProd=process.env.NODE_ENV == "production"
+
+        res.cookie("refreshToken",refreshToken,{
+            httpOnly:true,
+            secure:isProd,
+            sameSite:'lax',
+            maxAge:7*24*60*60*1000
+        })
+
+        return res.status(200).json({
+            message:"Login is succesfully done",
+            refreshToken,
+            user:{
+                id:user.id,
+                email:user.email,
+                role:user.role,
+                isEmailVerified:user.isEmailVarified,
+                twoFactorEnabled:user.twoFactorEnabled
+            }
+        })
 
 
     } catch (error) {
-        
+         console.log(error);
+        return res.status(500).json({
+            message:'Internal server error'
+        })
     }
 
 }
