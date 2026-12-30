@@ -19,3 +19,12 @@ export function createRefreshToken(
     return jwt.sign(payload,process.env.JWT_ACCESS_SECRET!,{expiresIn:"7d"})
 
 }
+
+
+
+export  function verifyRefreshToken(token:string){
+return jwt.verify(token,process.env.JWT_ACCESS_SECRET!) as {
+    sub:string;
+    tokenVersion:number;
+}
+}

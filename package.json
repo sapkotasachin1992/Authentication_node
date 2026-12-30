@@ -36,6 +36,6 @@
     "@types/node": "^26.6.12",
     "@types/nodemailer": "^8.0.2",
     "ts-node-dev": "^2.0.0",
-    "typescript": "^7.1.2"
+    "typescript": "^5.9.3"
   }
 }
